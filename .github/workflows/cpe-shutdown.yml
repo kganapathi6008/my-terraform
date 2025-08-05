@@ -1,0 +1,73 @@
+name: Shut down CPE services
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+env:
+  # AWS
+  AWS_ACCOUNT_ID: 533267142829
+  AWS_DEFAULT_REGION: "eu-west-2"
+  AWS_IAM_ROLE: "CpeGithubScriptRole"
+  # Kubernetes
+  EKS_CLUSTER_NAME: "cpe-itccompliance"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  stop:
+    name: Scale down pods
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/${{ env.AWS_IAM_ROLE }}
+          aws-region: ${{ env.AWS_DEFAULT_REGION }}
+
+      - name: Update kube config
+        run: aws eks update-kubeconfig --name $EKS_CLUSTER_NAME --region $AWS_DEFAULT_REGION
+
+      - name: Run Kubectl patch
+        run: |
+          PROJECTS=(
+            "acl"
+            "apexcommunications"
+            "apex-ui"
+            "apex-v3"
+            "auditing"
+            "auth"
+            "customer"
+            "customer-v2"
+            "dealer"
+            "docgen"
+            "documents"
+            "dvla"
+            "edf"
+            "edf-app"
+            "fandi"
+            "keystore"
+            "learning"
+            "legacy"
+            "lookup"
+            "maillog"
+            "monthly-returns"
+            "monthly-returns-ui"
+            "network-risk"
+            "notifications"
+            "ocr"
+            "partner"
+            "pdfgen"
+            "product"
+            "quarterly-submissions-ui"
+            "system"
+            "system4"
+            "testdrive"
+            "user"
+          )
+          
+          for project in ${PROJECTS[*]}; do
+            kubectl patch deployment ${project}-deployment -p '{"spec": {"replicas": 0}}'
+          done

@@ -1,0 +1,3 @@
+bucket = "itc-kanerika-s3"
+key    = "dev/infrastructure/terraform.tfstate"
+region = "us-west-2"

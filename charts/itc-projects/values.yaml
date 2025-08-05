@@ -1,0 +1,16 @@
+project: lookup
+
+image:
+  name: 694265964990.dkr.ecr.eu-west-2.amazonaws.com/lookup-repo
+  version: latest
+
+host: lookup.itckanerika.co.uk
+
+hpa:
+  min: 1
+  max: 16
+
+resources:
+  requests:
+    cpu: 0.5
+    memory: 128Mi

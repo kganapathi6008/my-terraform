@@ -1,0 +1,3 @@
+bucket = "itc-uat-terraform-state"
+key    = "cpe/projects/terraform.tfstate"
+region = "eu-west-2"
